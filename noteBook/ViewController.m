@@ -7,7 +7,8 @@
 //
 
 #import "ViewController.h"
-#import "AppDelegate.h"
+#import "Note.h"
+#import "NoteStore.h"
 
 @interface ViewController ()
 
@@ -21,8 +22,8 @@
     // Do any additional setup after loading the view, typically from a nib.
     [UIApplication sharedApplication].statusBarHidden = YES;
     self.navigationItem.title = @"详细内容";
-    self.textView.text = self.content;
-    self.textField.text = self.name;
+    self.textView.text = self.note.content;
+    self.textField.text = self.note.name;
     self.textView.editable = NO;
     self.textField.enabled = NO;
     
@@ -55,12 +56,12 @@
         [self.textView resignFirstResponder];
         [self.textField resignFirstResponder];
         
-        AppDelegate* appDelegate = [UIApplication sharedApplication].delegate;
-        
-        [appDelegate.listViewController.name replaceObjectAtIndex:self.rowNo withObject:self.textField.text];
-        
-        [appDelegate.listViewController.content replaceObjectAtIndex:self.rowNo withObject:self.textView.text];
-        
+        NSError *error = nil;
+        if (![self.store saveNote:self.note title:self.textField.text content:self.textView.text error:&error]) {
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"保存失败" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil]; return;
+        }
         self.textField.enabled = NO;
         self.textView.editable = NO;
         

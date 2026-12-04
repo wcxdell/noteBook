@@ -7,11 +7,11 @@
 //
 
 #import "CreateViewController.h"
-#import "AppDelegate.h"
+#import "NoteStore.h"
 #import "Note.h"
 
 @interface CreateViewController ()
-@property AppDelegate * appDelegate;
+
 @end
 
 @implementation CreateViewController
@@ -25,7 +25,7 @@
         self.textView.text = self.content;
         self.textField.text = self.name;
     
-    self.appDelegate = [UIApplication sharedApplication].delegate;
+
     
         
         
@@ -50,21 +50,15 @@
     -(void) finishCreate{
         [self.textView resignFirstResponder];
         [self.textField resignFirstResponder];
-        Note * note = [NSEntityDescription insertNewObjectForEntityForName:@"Note" inManagedObjectContext:self.appDelegate.managedObjectContext];
-        note.name = self.textField.text;
-        note.content = self.textView.text;
-        
-        NSError * error = nil;
-        
-        if(note.name!=nil && note.name.length>0&&note.content!=nil && note.content.length>0){
-            if([self.appDelegate.managedObjectContext save:&error]){
-                [[[UIActionSheet alloc] initWithTitle:@"保存成功" delegate:nil cancelButtonTitle:@"确定" destructiveButtonTitle:nil otherButtonTitles:nil] showInView:self.view];
-            }else{
-                [[[UIActionSheet alloc] initWithTitle:@"保存失败" delegate:nil cancelButtonTitle:@"确定" destructiveButtonTitle:nil otherButtonTitles:nil] showInView:self.view];
-            }
-        }else{
-            [[[UIActionSheet alloc] initWithTitle:@"信息填写不完全" delegate:nil cancelButtonTitle:@"确定" destructiveButtonTitle:nil otherButtonTitles:nil] showInView:self.view];
+        NSError *error = nil;
+        if ([self.store saveNote:nil title:self.textField.text content:self.textView.text error:&error]) {
+            [self.navigationController popViewControllerAnimated:YES];
+        } else {
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"保存失败" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil];
         }
+
     }
     
     - (IBAction)finish:(id)sender {

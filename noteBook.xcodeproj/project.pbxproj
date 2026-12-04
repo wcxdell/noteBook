@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		15D67BC7647C47C8941329DA = {isa = PBXBuildFile; fileRef = C00ED72F013048CE939A6077; };
 		D301DA311B8C5979004BEB00 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = D301DA301B8C5979004BEB00 /* main.m */; };
 		D301DA341B8C5979004BEB00 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = D301DA331B8C5979004BEB00 /* AppDelegate.m */; };
 		D301DA371B8C5979004BEB00 /* noteBook.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = D301DA351B8C5979004BEB00 /* noteBook.xcdatamodeld */; };
@@ -31,6 +32,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		C00ED72F013048CE939A6077 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "noteBook/NoteStore.m"; sourceTree = SOURCE_ROOT; };
+		E9B93FBF0639494CB90AE026 = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "noteBook/NoteStore.h"; sourceTree = SOURCE_ROOT; };
 		D301DA2B1B8C5979004BEB00 /* noteBook.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = noteBook.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D301DA2F1B8C5979004BEB00 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D301DA301B8C5979004BEB00 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
@@ -74,6 +77,8 @@
 		D301DA221B8C5979004BEB00 = {
 			isa = PBXGroup;
 			children = (
+				C00ED72F013048CE939A6077,
+				E9B93FBF0639494CB90AE026,
 				D301DA2D1B8C5979004BEB00 /* noteBook */,
 				D301DA4A1B8C5979004BEB00 /* noteBookTests */,
 				D301DA2C1B8C5979004BEB00 /* Products */,
@@ -237,6 +242,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				15D67BC7647C47C8941329DA,
 				D3151AD41B8DA2E00002F5F6 /* ListViewController.m in Sources */,
 				D301DA341B8C5979004BEB00 /* AppDelegate.m in Sources */,
 				D301DA311B8C5979004BEB00 /* main.m in Sources */,

@@ -1,141 +1,46 @@
-//
-//  ListViewController.m
-//  noteBook
-//
-//  Created by 王长旭 on 15/8/26.
-//  Copyright (c) 2015年 王长旭. All rights reserved.
-//
-
 #import "ListViewController.h"
 #import "ViewController.h"
-#import "AppDelegate.h"
-#import "Note.h"
 #import "CreateViewController.h"
-@interface ListViewController()
-@property AppDelegate* appDelegate;
+#import "AppDelegate.h"
+#import "NoteStore.h"
+#import "Note.h"
+@interface ListViewController ()
+@property (nonatomic, strong) NoteStore *store;
+@property (nonatomic, copy) NSArray *notes;
 @end
-@implementation ListViewController{
-    ViewController * _viewController;
-    CreateViewController* _createViewControoler;
-    NSMutableArray * noteArray;
-    Note * note;
+@implementation ListViewController
+- (void)viewDidLoad {
+    [super viewDidLoad]; self.title = @"记事本列表";
+    AppDelegate *app = (AppDelegate *)[UIApplication sharedApplication].delegate;
+    self.store = [[NoteStore alloc] initWithContext:app.managedObjectContext];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"新建" style:UIBarButtonItemStylePlain target:self action:@selector(create)];
 }
-
--(void)viewDidLoad{
-    [super viewDidLoad];
-    [UIApplication sharedApplication].statusBarHidden = YES;
-    self.navigationItem.title = @"记事本列表";
-    
-    
-    _name = [NSMutableArray arrayWithObjects:@"1", @"2",@"3",@"4",@"5",nil];
-    _content = [NSMutableArray arrayWithObjects:@"1",@"2",@"3",@"4",@"5", nil];
-    
-    UIBarButtonItem* rightBn = [[UIBarButtonItem alloc] initWithTitle:@"新建" style:UIBarButtonItemStylePlain target:self action:@selector(create)];
-    self.navigationItem.rightBarButtonItem = rightBn;
-    
-//    self.tableView.dataSource = self;
-//    self.tableView.delegate = self;
-    
-    
-//    下面这两句是用storybord上面绘制的view来直接作为viewController的页面。
-    UIStoryboard* storyboard = [UIStoryboard storyboardWithName:@"Main" bundle:nil];
-    
-    _viewController = [storyboard instantiateViewControllerWithIdentifier:@"editNoteBook"];
-    
-    _createViewControoler = [storyboard instantiateViewControllerWithIdentifier:@"createViewController"];
-    
-//    下面这句可以不用storybord来进行viewcontroller的跳转，需要在viewcontroller上面进行绘制。
-//    _viewController = [[ViewController alloc] init];
-    
-    
-//    UIButton* button = [UIButton buttonWithType:UIButtonTypeSystem];
-//    [button setTitle:@"玩耍" forState:UIControlStateNormal];
-//    button.frame = CGRectMake(30,30,40,40);
-//    [self.view addSubview:button];
-    
-    
-//    self.navi.title = @"记事本列表";
-    
-    
-//    _viewController = [self.storyboard instantiateViewControllerWithIdentifier:@"editNoteBook"];
-    
-    
-    
-    self.appDelegate = (AppDelegate*)[UIApplication sharedApplication].delegate;
-    
-    
-    [self fetch];
-//    NSLog(@"%ld",noteArray.count);
-}
-
--(void)fetch{
-    NSFetchRequest* request = [[NSFetchRequest alloc] init];
-    NSEntityDescription * entity = [NSEntityDescription entityForName:@"Note" inManagedObjectContext:self.appDelegate.managedObjectContext];
-    [request setEntity:entity];
-    
-    NSError* error = nil;
-    noteArray = [[self.appDelegate.managedObjectContext executeFetchRequest:request error:&error] mutableCopy];
-}
-
--(void) viewWillAppear:(BOOL)animated{
-    [super viewWillAppear:animated];
-    [self fetch];
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated]; NSError *error = nil;
+    NSArray *notes = [self.store notesWithError:&error];
+    if (notes) self.notes = notes;
+    else {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"读取失败" message:error.localizedDescription preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"确定" style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+    }
     [self.tableView reloadData];
 }
-
--(UITableViewCell*) tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath{
-    
-    static NSString* cellId = @"cellId";
-    
-    UITableViewCell* cell = [tableView dequeueReusableCellWithIdentifier:cellId];
-    
-    if (!cell) {
-        cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:cellId];
-    }
-    
-    NSUInteger rowNo = indexPath.row;
-    
-    note = noteArray[rowNo];
-    
-    cell.textLabel.text = note.name;
-    
-    cell.accessoryType = UITableViewCellAccessoryDetailDisclosureButton;
-    //    cell.accessoryType = UITableViewCellAccessoryCheckmark;
-    //    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
-    
-    
-    cell.detailTextLabel.text = note.content;
-    return cell;
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section { return self.notes.count; }
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"NoteCell"];
+    if (!cell) cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:@"NoteCell"];
+    Note *note = self.notes[indexPath.row]; cell.textLabel.text = note.name; cell.detailTextLabel.text = note.content;
+    cell.accessoryType = UITableViewCellAccessoryDetailDisclosureButton; return cell;
 }
-
--(NSInteger) tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section{
-    return noteArray.count;
+- (void)tableView:(UITableView *)tableView accessoryButtonTappedForRowWithIndexPath:(NSIndexPath *)indexPath {
+    ViewController *detail = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateViewControllerWithIdentifier:@"editNoteBook"];
+    detail.note = self.notes[indexPath.row]; detail.store = self.store;
+    [self.navigationController pushViewController:detail animated:YES];
 }
-
--(void)tableView:(UITableView*) tableView accessoryButtonTappedForRowWithIndexPath:(NSIndexPath *)indexPath{
-    NSInteger rowNo = indexPath.row;
-    //    NSLog(@"123");
-    note = noteArray[rowNo];
-    _viewController.name = note.name;
-    _viewController.content = note.content;
-    _viewController.rowNo = rowNo;
-//    NSError * error;
-    [self.navigationController pushViewController:_viewController animated:YES];
-
-    //    删除功能
-
-    //    [self.appDelegate.managedObjectContext deleteObject:note];
-
-    //    [self.appDelegate.managedObjectContext save:&error];
+- (void)create {
+    CreateViewController *editor = [[UIStoryboard storyboardWithName:@"Main" bundle:nil] instantiateViewControllerWithIdentifier:@"createViewController"];
+    editor.store = self.store; [self.navigationController pushViewController:editor animated:YES];
 }
-
--(void) create{
-    [self.navigationController pushViewController:_createViewControoler animated:YES];
-}
-
-
--(BOOL) prefersStatusBarHidden{
-    return true;
-}
-
+- (BOOL)prefersStatusBarHidden { return YES; }
 @end
